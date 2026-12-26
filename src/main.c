@@ -169,6 +169,9 @@ int main(int argc, char **argv){
                 continue;
             }
 
+            S.runlog.count = 0;
+            S.replay_count = 0;
+
             int old_h = S.car_h, old_w = S.car_w;
             S.car_h = 1; 
             S.car_w = 1;
@@ -181,6 +184,8 @@ int main(int argc, char **argv){
 
             printf("Exploring remaining targets with 1×1...\n");
             run_all_target_first_unvisited(&S, 1);
+            reset_stdin_block();
+            clearerr(stdin);
 
             S.car_h = old_h; S.car_w = old_w;
         }
@@ -196,7 +201,6 @@ int main(int argc, char **argv){
         else {
             printf("Invalid selection.\n");
         }
-        usleep(1000000);
     }
 
     return 0;

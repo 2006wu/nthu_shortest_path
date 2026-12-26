@@ -534,7 +534,7 @@ int run_all_target_first_unvisited(State *S, int reply_mode){
 void replay_runlog(State *S){
     S->replay_count++;
     int old_delay = g_delay_us;
-    g_delay_us = 50000;
+    g_delay_us = old_delay / S->replay_count;
 
     for (int i = 0; i < S->runlog.count; i++) {
         S->car.x = S->runlog.steps[i].x;
