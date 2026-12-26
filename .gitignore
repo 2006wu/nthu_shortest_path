@@ -2,3 +2,6 @@
 /shortest_path
 /src/*.o
 /src/*.d
+/tests/pathfinding
+/tests/*.o
+/tests/*.d
