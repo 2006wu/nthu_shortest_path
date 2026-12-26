@@ -36,8 +36,7 @@ typedef struct {
     int path_step;
 
     StepLog runlog;
+    int replay_count;
 
     int car_h, car_w;
 } State;
-
-int replay_cnt;
