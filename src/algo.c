@@ -61,7 +61,7 @@ static void paint_car_pose(State *S, int x, int y, int dir){
         int i = x, j = y;
         if (i >= 0 && i < S->rows && j >= 0 && j < S->cols) {
             if (S->maze[i][j] != WALL && S->maze[i][j] != TARGET)
-                S->maze[i][j] = (replay_cnt % 2 == 0) ? PASS : RE_PASS;
+                S->maze[i][j] = (S->replay_count % 2 == 0) ? PASS : RE_PASS;
         }
         return;
     }
@@ -92,9 +92,9 @@ static void paint_car_pose(State *S, int x, int y, int dir){
             if (S->maze[i][j] == TARGET || S->maze[i][j] == REACH) continue;
 
             // 重播就改變原本路徑顏色
-            if (replay_cnt % 2 == 1)
+            if (S->replay_count % 2 == 1)
                 S->maze[i][j] = RE_PASS;
-            else if (replay_cnt % 2 == 0)
+            else if (S->replay_count % 2 == 0)
                 S->maze[i][j] = PASS;
         }
     }
@@ -532,9 +532,9 @@ int run_all_target_first_unvisited(State *S, int reply_mode){
 }
 
 void replay_runlog(State *S){
-    replay_cnt++;
+    S->replay_count++;
     int old_delay = g_delay_us;
-    g_delay_us = old_delay / replay_cnt;
+    g_delay_us = old_delay / S->replay_count;
 
     for (int i = 0; i < S->runlog.count; i++) {
         S->car.x = S->runlog.steps[i].x;
