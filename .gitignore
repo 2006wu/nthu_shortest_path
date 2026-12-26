@@ -1,0 +1,4 @@
+.DS_Store
+/shortest_path
+/src/*.o
+/src/*.d

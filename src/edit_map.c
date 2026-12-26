@@ -3,11 +3,10 @@
 #include <unistd.h>
 #include <termios.h>
 #include <string.h>
-#include "world.h"
+#include "map.h"
 #include "render.h"
 
 static struct termios oldt, newt;
-#define EDIT_SAVE_DIR "/Users/2006wu/Desktop/cool_proj/shortest_path_2026/map/target"
 
 static void enter_raw(void){
     tcgetattr(STDIN_FILENO, &oldt);
@@ -25,11 +24,8 @@ static void leave_raw(void){
 int save_map_to_file(const State *S, const char *fname){
     char full[10000];
 
-    // 你自己的路徑
-    const char *base = "/Users/2006wu/Desktop/cool_proj/shortest_path_2026/map/target";
-
-    // base + "/" + fname
-    snprintf(full, sizeof(full), "%s/%s", base, fname);
+    int length = snprintf(full, sizeof(full), "%s/%s", MAP_TARGET_DIR, fname);
+    if (length < 0 || (size_t)length >= sizeof(full)) return -1;
 
     FILE *fp = fopen(full, "w");
     if (!fp) return -1;
@@ -42,8 +38,8 @@ int save_map_to_file(const State *S, const char *fname){
         }
         fputc('\n', fp);
     }
-    fclose(fp);
-    return 0;
+    int write_failed = ferror(fp);
+    return fclose(fp) == 0 && !write_failed ? 0 : -1;
 }
 
 void edit_map(State *S){
@@ -81,21 +77,10 @@ void edit_map(State *S){
             if (fgets(name, sizeof(name), stdin)) {
                 name[strcspn(name, "\n")] = 0;
 
-                char fullpath[512];
-                snprintf(fullpath, sizeof(fullpath), "%s/%s", EDIT_SAVE_DIR, name);
-
-                FILE *fp = fopen(fullpath, "w");
-                if (!fp) {
-                    perror("fopen");
+                if (save_map_to_file(S, name) == 0) {
+                    printf("saved to %s/%s\n", MAP_TARGET_DIR, name);
                 } else {
-                    for (int i=0;i<S->rows;i++){
-                        for (int j=0;j<S->cols;j++){
-                            fprintf(fp, "%d", S->maze[i][j]);
-                        }
-                        fprintf(fp, "\n");
-                    }
-                    fclose(fp);
-                    printf("saved to %s\n", fullpath);
+                    fprintf(stderr, "save failed\n");
                 }
             }
         }

@@ -31,10 +31,6 @@ int main(int argc, char **argv){
         return 1;
     }
 
-    /* choose folder according to the version */
-    const char *dir_target = "/Users/2006wu/Desktop/cool_proj/shortest_path_2026/map/target";
-    const char *dir_scan   = "/Users/2006wu/Desktop/cool_proj/shortest_path_2026/map/scan";
-
     const char *map_path = NULL;
     char chosen[PATH_MAX];
 
@@ -45,7 +41,7 @@ int main(int argc, char **argv){
             return 1;
         }
     } else {
-        const char *base_dir = (version == 3) ? dir_scan : dir_target;
+        const char *base_dir = (version == 3) ? MAP_SCAN_DIR : MAP_TARGET_DIR;
         if (argc >= 2) {
             map_path = argv[1];
         } else {
@@ -134,7 +130,7 @@ int main(int argc, char **argv){
 
     /* rp */
     reset_stdin_block();
-    replay_cnt = 0;
+    S.replay_count = 0;
 
     // 在進入 1×1 前重新確認哪些 target 沒被觸碰
     for (int i = 0; i < S.target_cnt; i++) {
@@ -161,10 +157,7 @@ int main(int argc, char **argv){
         printf("Select (1–3): ");
 
         char buf[16];
-        if (!fgets(buf, sizeof(buf), stdin)) {
-            clearerr(stdin);
-            continue;
-        }
+        if (!fgets(buf, sizeof(buf), stdin)) break;
         // explore with 1x1
         if (buf[0] == '1') {
             int remaining = 0;

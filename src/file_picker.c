@@ -17,11 +17,8 @@ static int list_files(const char *dir, char paths[][PATH_MAX], int maxn){
     struct dirent *ent;
     while ((ent = readdir(dp)) && n < maxn){
         if (ent->d_name[0] == '.') continue;
-        char full[PATH_MAX];
-        snprintf(full, sizeof(full), "%s/%s", dir, ent->d_name);
-        if (is_regular_file(full)){
-            strncpy(paths[n], full, PATH_MAX-1);
-            paths[n][PATH_MAX-1] = '\0';
+        int length = snprintf(paths[n], PATH_MAX, "%s/%s", dir, ent->d_name);
+        if (length >= 0 && length < PATH_MAX && is_regular_file(paths[n])){
             n++;
         }
     }
@@ -59,7 +56,6 @@ int choose_file_from_dir(const char *dir, char out_path[PATH_MAX]){
     int k = atoi(buf);
     if (k <= 0 || k > n) return -1;
 
-    strncpy(out_path, pp[k-1], PATH_MAX-1);
-    out_path[PATH_MAX-1] = '\0';
+    memcpy(out_path, pp[k-1], strlen(pp[k-1]) + 1);
     return 0;
 }
